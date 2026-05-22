@@ -1,0 +1,33 @@
+{
+  "name": "hogar-contabilidad",
+  "version": "1.0.0",
+  "description": "Contabilidad del hogar - App de escritorio",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "sql.js": "^1.10.3",
+    "xlsx": "^0.18.5"
+  },
+  "build": {
+    "appId": "com.hogar.contabilidad",
+    "productName": "Contabilidad del Hogar",
+    "icon": "assets/icon.png",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "extraResources": [
+      {
+        "from": "node_modules/sql.js/dist/sql-wasm.wasm",
+        "to": "node_modules/sql.js/dist/sql-wasm.wasm"
+      }
+    ]
+  }
+}

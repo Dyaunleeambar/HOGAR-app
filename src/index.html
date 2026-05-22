@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contabilidad del Hogar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="8" fill="#4F46E5"/>
+        <path d="M7 14h4v7H7v-7zm5-5h4v12h-4V9zm5-3h4v15h-4V6z" fill="white"/>
+      </svg>
+      <span>Contabilidad</span>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" data-tab="resumen">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 1116 0A8 8 0 012 10zm8-4a1 1 0 00-1 1v3H6a1 1 0 100 2h3v3a1 1 0 102 0v-3h3a1 1 0 100-2h-3V7a1 1 0 00-1-1z"/></svg>
+        Resumen
+      </button>
+      <button class="nav-btn" data-tab="registrar">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+        Registrar
+      </button>
+      <button class="nav-btn" data-tab="movimientos">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 000 2h14a1 1 0 100-2H3zm0 4a1 1 0 000 2h14a1 1 0 100-2H3zm0 4a1 1 0 000 2h14a1 1 0 100-2H3z" clip-rule="evenodd"/></svg>
+        Transacciones
+      </button>
+      <button class="nav-btn" data-tab="graficos">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+        Gráficos
+      </button>
+      <button class="nav-btn" data-tab="categorias">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zm0 8a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zm6-6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zm0 8a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        Categorías
+      </button>
+    </nav>
+
+    <button class="export-btn" id="btnImport">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.707-6.293a1 1 0 011.414 0L9 11.414V3a1 1 0 112 0v8.414l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" transform="rotate(180 10 10)"/></svg>
+      Importar Excel
+    </button>
+    <button class="export-btn" id="btnExport">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      Exportar CSV
+    </button>
+    <button class="export-btn" id="btnBackup">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+      Copias de seguridad
+    </button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- RESUMEN / DASHBOARD -->
+    <section id="tab-resumen" class="tab active">
+      <div class="page-header">
+        <h1>Resumen <span id="dash-year-label" class="dash-year-label"></span></h1>
+      </div>
+
+      <!-- Filtro de meses -->
+      <div class="filter-bar">
+        <span class="filter-label">Período</span>
+        <div class="month-pills" id="pillContainer">
+          <button class="pill-all active" id="pill-all" onclick="dashSelectAll()">Todo el año</button>
+          <button class="pill" data-m="1"  onclick="dashTogglePill(this)">Ene</button>
+          <button class="pill" data-m="2"  onclick="dashTogglePill(this)">Feb</button>
+          <button class="pill" data-m="3"  onclick="dashTogglePill(this)">Mar</button>
+          <button class="pill" data-m="4"  onclick="dashTogglePill(this)">Abr</button>
+          <button class="pill" data-m="5"  onclick="dashTogglePill(this)">May</button>
+          <button class="pill" data-m="6"  onclick="dashTogglePill(this)">Jun</button>
+          <button class="pill" data-m="7"  onclick="dashTogglePill(this)">Jul</button>
+          <button class="pill" data-m="8"  onclick="dashTogglePill(this)">Ago</button>
+          <button class="pill" data-m="9"  onclick="dashTogglePill(this)">Sep</button>
+          <button class="pill" data-m="10" onclick="dashTogglePill(this)">Oct</button>
+          <button class="pill" data-m="11" onclick="dashTogglePill(this)">Nov</button>
+          <button class="pill" data-m="12" onclick="dashTogglePill(this)">Dic</button>
+        </div>
+      </div>
+
+      <!-- Grid principal -->
+      <div class="dashboard-grid">
+
+        <!-- Gráfico de anillo -->
+        <div class="dash-card">
+          <div class="dash-card-label">Ingresos vs egresos</div>
+          <div class="donut-wrap">
+            <canvas id="donutChart" role="img" aria-label="Gráfico de anillo de ingresos vs egresos"></canvas>
+            <div class="donut-center">
+              <div class="donut-center-label">balance</div>
+              <div class="donut-center-value" id="donut-balance">$0</div>
+            </div>
+          </div>
+          <div class="donut-stats">
+            <div class="donut-stat">
+              <div class="donut-stat-label"><span class="dot-inc"></span>Ingresos</div>
+              <div class="donut-stat-val inc" id="donut-inc">$0</div>
+              <div class="donut-stat-pct" id="donut-inc-pct">0% del total</div>
+            </div>
+            <div class="donut-stat">
+              <div class="donut-stat-label"><span class="dot-exp"></span>Egresos</div>
+              <div class="donut-stat-val exp" id="donut-exp">$0</div>
+              <div class="donut-stat-pct" id="donut-exp-pct">0% del total</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: métricas + barras -->
+        <div class="dash-right">
+          <div class="metrics-mini-grid">
+            <div class="metric-card income-card">
+              <div class="metric-label">Ingresos</div>
+              <div class="metric-amount">
+                <span class="metric-currency">$</span>
+                <span class="metric-value" id="m-income">0</span>
+              </div>
+              <div id="trend-income"></div>
+            </div>
+            <div class="metric-card expense-card">
+              <div class="metric-label">Egresos</div>
+              <div class="metric-amount">
+                <span class="metric-currency">$</span>
+                <span class="metric-value" id="m-expense">0</span>
+              </div>
+              <div id="trend-expense"></div>
+            </div>
+            <div class="metric-card balance-card">
+              <div class="metric-label">Balance</div>
+              <div class="metric-amount">
+                <span class="metric-currency">$</span>
+                <span class="metric-value" id="m-balance">0</span>
+              </div>
+              <div id="trend-balance"></div>
+            </div>
+            <div class="metric-card neutral-card">
+              <div class="metric-label">Transacciones</div>
+              <div class="metric-amount">
+                <span class="metric-value" id="m-count">0</span>
+              </div>
+              <div id="trend-count"></div>
+            </div>
+          </div>
+
+          <!-- Barras por mes -->
+          <div class="dash-card" style="flex:1;">
+            <div class="dash-card-label" id="bar-section-label">Ingresos por mes</div>
+            <div id="month-bars"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Plan de ahorro -->
+      <div id="saving-plan" style="margin-top:20px;">
+
+        <!-- Header del plan con selector de año -->
+        <div class="plan-header">
+          <div class="plan-title">Plan de ahorro</div>
+          <div class="plan-year-nav">
+            <button onclick="planPrevYear()">&#8249;</button>
+            <span id="plan-year-label"></span>
+            <button onclick="planNextYear()">&#8250;</button>
+          </div>
+        </div>
+
+        <!-- OPCIÓN 1: Distribución -->
+        <div class="plan-card">
+          <div class="plan-card-label">
+            <span>Distribución de ingresos</span>
+            <span id="plan-income-label" class="plan-income-tag"></span>
+          </div>
+          <div class="sliders-wrap">
+            <div class="slider-row">
+              <div class="slider-name"><div class="sdot" style="background:#8B83F0"></div>Necesidades</div>
+              <input type="range" id="s-nec" class="plan-range nec" min="0" max="100" step="1" oninput="slideNec(this.value)">
+              <div class="pct-badge nec" id="b-nec">50%</div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-name"><div class="sdot" style="background:#FBBF24"></div>Deseos</div>
+              <input type="range" id="s-des" class="plan-range des" min="0" max="100" step="1" oninput="slideDes(this.value)">
+              <div class="pct-badge des" id="b-des">30%</div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-name"><div class="sdot" style="background:#34D399"></div>Ahorro</div>
+              <input type="range" id="s-sav" class="plan-range sav" min="0" max="100" step="1" oninput="slideSav(this.value)">
+              <div class="pct-badge sav" id="b-sav">20%</div>
+            </div>
+          </div>
+          <div class="total-row">
+            <span>Total asignado</span>
+            <span id="total-indicator"></span>
+          </div>
+          <div class="buckets-grid">
+            <div class="bucket nec">
+              <div class="bucket-name">Necesidades</div>
+              <div class="bucket-ideal nec" id="ideal-nec">$0</div>
+              <div class="bucket-real"  id="real-nec">Real: $0</div>
+              <div class="bucket-bar"><div class="bucket-fill nec" id="fill-nec"></div></div>
+              <div class="bucket-delta" id="delta-nec"></div>
+            </div>
+            <div class="bucket des">
+              <div class="bucket-name">Deseos</div>
+              <div class="bucket-ideal des" id="ideal-des">$0</div>
+              <div class="bucket-real"  id="real-des">Real: $0</div>
+              <div class="bucket-bar"><div class="bucket-fill des" id="fill-des"></div></div>
+              <div class="bucket-delta" id="delta-des"></div>
+            </div>
+            <div class="bucket sav">
+              <div class="bucket-name">Ahorro</div>
+              <div class="bucket-ideal sav" id="ideal-sav">$0</div>
+              <div class="bucket-real"  id="real-sav">Real: $0</div>
+              <div class="bucket-bar"><div class="bucket-fill sav" id="fill-sav"></div></div>
+              <div class="bucket-delta" id="delta-sav"></div>
+            </div>
+          </div>
+          <div class="cat-note" id="cat-note-wrap">
+            <span>Categorías asignadas:</span>
+            <span id="cat-chips"></span>
+            <span class="cat-note-hint">↗ Asigna categorías en la sección Categorías</span>
+          </div>
+        </div>
+
+        <!-- OPCIÓN 2: Meta mensual -->
+        <div class="plan-card">
+          <div class="plan-card-label">
+            <span>Meta mensual de ahorro</span>
+            <span class="meta-derived" id="meta-label"></span>
+          </div>
+          <div class="meta-val" id="meta-val">$0 / mes</div>
+          <div class="goal-bar-wrap">
+            <div class="goal-track"><div class="goal-fill" id="goal-fill"></div></div>
+            <div class="goal-labels">
+              <span>$0</span>
+              <span class="goal-current" id="goal-cur"></span>
+              <span id="goal-meta-lbl"></span>
+            </div>
+          </div>
+          <div class="goal-stats">
+            <div class="gs"><div class="gs-label">Ahorrado (mes actual)</div><div class="gs-val inc" id="gs-ahorrado">$0</div></div>
+            <div class="gs"><div class="gs-label">Falta para meta</div><div class="gs-val" id="gs-falta">$0</div></div>
+            <div class="gs"><div class="gs-label">Cumplimiento</div><div class="gs-val" id="gs-pct">0%</div></div>
+          </div>
+          <div class="plan-card-label" style="margin-top:4px;">Historial del año</div>
+          <div class="months-row" id="months-hist"></div>
+        </div>
+
+        <!-- OPCIÓN 3: Proyección -->
+        <div class="plan-card">
+          <div class="plan-card-label">
+            <span>Proyección de patrimonio acumulado</span>
+            <div class="proj-controls">
+              <button class="sc active" onclick="setHorizonte(6,this)">6 meses</button>
+              <button class="sc" onclick="setHorizonte(12,this)">12 meses</button>
+              <button class="sc" onclick="setHorizonte(24,this)">24 meses</button>
+            </div>
+          </div>
+          <div class="proj-chart">
+            <canvas id="projChart" role="img" aria-label="Proyección de ahorro acumulado"></canvas>
+          </div>
+          <div class="proj-metrics">
+            <div class="pm"><div class="pm-label">Ahorro prom./mes</div><div class="pm-val acc" id="pm-avg">$0</div></div>
+            <div class="pm"><div class="pm-label">Proyección total</div><div class="pm-val inc" id="pm-proj">$0</div></div>
+            <div class="pm"><div class="pm-label">Tasa de ahorro</div><div class="pm-val" id="pm-rate">0%</div></div>
+          </div>
+          <div class="proj-note" id="proj-note"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- REGISTRAR -->
+    <section id="tab-registrar" class="tab">
+      <div class="page-header"><h1>Registrar transacción</h1></div>
+      <div class="form-card">
+        <div class="type-toggle">
+          <button class="type-btn active" id="btnIngreso" onclick="setType('ingreso')">+ Ingreso</button>
+          <button class="type-btn" id="btnEgreso" onclick="setType('egreso')">− Egreso</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="f-cat"></select>
+          </div>
+          <div class="form-group">
+            <label>Monto ($)</label>
+            <input type="number" id="f-amount" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="f-date" />
+          </div>
+          <div class="form-group full-width">
+            <label>Descripción (opcional)</label>
+            <input type="text" id="f-desc" placeholder="Ej: Supermercado Walmart" />
+          </div>
+        </div>
+        <button class="submit-btn" id="btnSubmit" onclick="submitTransaction()">Agregar transacción</button>
+        <div id="form-msg" class="form-msg"></div>
+      </div>
+    </section>
+
+    <!-- TRANSACCIONES -->
+    <section id="tab-movimientos" class="tab">
+      <div class="page-header">
+        <h1>Transacciones <span id="tx-year-label" class="dash-year-label"></span></h1>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+          <button class="filter-btn" onclick="setFilter('ingreso',this)">Ingresos</button>
+          <button class="filter-btn" onclick="setFilter('egreso',this)">Egresos</button>
+        </div>
+      </div>
+
+      <!-- Filtro de meses (mismo sistema que Resumen) -->
+      <div class="filter-bar">
+        <span class="filter-label">Período</span>
+        <div class="month-pills">
+          <button class="pill-all active" id="tx-pill-all" onclick="txSelectAll()">Todo el año</button>
+          <button class="pill" data-m="1"  onclick="txTogglePill(this)">Ene</button>
+          <button class="pill" data-m="2"  onclick="txTogglePill(this)">Feb</button>
+          <button class="pill" data-m="3"  onclick="txTogglePill(this)">Mar</button>
+          <button class="pill" data-m="4"  onclick="txTogglePill(this)">Abr</button>
+          <button class="pill" data-m="5"  onclick="txTogglePill(this)">May</button>
+          <button class="pill" data-m="6"  onclick="txTogglePill(this)">Jun</button>
+          <button class="pill" data-m="7"  onclick="txTogglePill(this)">Jul</button>
+          <button class="pill" data-m="8"  onclick="txTogglePill(this)">Ago</button>
+          <button class="pill" data-m="9"  onclick="txTogglePill(this)">Sep</button>
+          <button class="pill" data-m="10" onclick="txTogglePill(this)">Oct</button>
+          <button class="pill" data-m="11" onclick="txTogglePill(this)">Nov</button>
+          <button class="pill" data-m="12" onclick="txTogglePill(this)">Dic</button>
+        </div>
+      </div>
+
+      <!-- Buscador + totales inline -->
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Buscar por descripción o categoría..." oninput="renderList()" />
+        <div class="search-totals" id="search-totals">
+          <div class="st-item inc">
+            <span class="st-dot inc"></span>
+            <span class="st-label">Ingresos</span>
+            <strong id="tx-sum-inc">$0</strong>
+          </div>
+          <div class="st-divider"></div>
+          <div class="st-item exp">
+            <span class="st-dot exp"></span>
+            <span class="st-label">Egresos</span>
+            <strong id="tx-sum-exp">$0</strong>
+          </div>
+          <div class="st-divider"></div>
+          <div class="st-item bal">
+            <span class="st-label">Balance</span>
+            <strong id="tx-sum-bal">$0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contador de resultados -->
+      <div id="tx-count-label" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;"></div>
+
+      <!-- Tabla -->
+      <div id="tx-table-wrap">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Categoría</th>
+              <th>Descripción</th>
+              <th id="th-monto" class="th-sortable" onclick="toggleMontoSort()">
+                Monto
+                <span id="sort-arrow" class="sort-arrow sort-arrow--hidden">▲</span>
+              </th>
+              <th style="width:100px;text-align:center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tx-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GRÁFICOS -->
+    <section id="tab-graficos" class="tab">
+      <div class="page-header"><h1>Análisis gráfico</h1></div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h2>Distribución de egresos</h2>
+          <div class="chart-wrap" style="height:220px"><canvas id="pieChart"></canvas></div>
+          <div class="legend" id="pie-legend"></div>
+        </div>
+        <div class="chart-card">
+          <h2>Top categorías de egreso</h2>
+          <div class="chart-wrap" style="height:220px"><canvas id="topChart"></canvas></div>
+        </div>
+        <div class="chart-card full-width-card">
+          <h2>Tendencia mensual del balance</h2>
+          <div class="chart-wrap" style="height:220px"><canvas id="lineChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORÍAS -->
+    <section id="tab-categorias" class="tab">
+      <div class="page-header"><h1>Categorías</h1></div>
+      <div class="cats-grid">
+        <div class="cat-panel">
+          <h2>Ingresos</h2>
+          <ul id="cats-ingreso"></ul>
+          <div class="add-cat-row">
+            <input type="text" id="newCatIngreso" placeholder="Nueva categoría..." />
+            <button onclick="addCat('ingreso')">Agregar</button>
+          </div>
+        </div>
+        <div class="cat-panel">
+          <h2>Egresos</h2>
+          <div class="cat-bucket-hint">Asigna cada categoría a una cubeta del plan de ahorro:</div>
+          <ul id="cats-egreso"></ul>
+          <div class="add-cat-row">
+            <input type="text" id="newCatEgreso" placeholder="Nueva categoría..." />
+            <button onclick="addCat('egreso')">Agregar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal importar Excel -->
+  <div id="import-modal" class="modal hidden">
+    <div class="modal-box" style="min-width:420px">
+      <h2 style="font-size:16px;font-weight:600;margin-bottom:6px;">Importar desde Excel</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">
+        Selecciona el archivo y el año al que corresponden los datos.
+      </p>
+      <div id="import-step-1">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>Año de los datos</label>
+          <select id="import-year" style="width:100%"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>¿Qué hacer si ya existen datos de ese período?</label>
+          <select id="import-mode" style="width:100%">
+            <option value="skip">Saltar duplicados (conservar los existentes)</option>
+            <option value="replace">Reemplazar los datos del período</option>
+            <option value="append">Agregar todo sin verificar</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button onclick="closeImportModal()">Cancelar</button>
+          <button class="submit-btn" style="width:auto;padding:8px 20px;" onclick="pickAndImport()">
+            Seleccionar archivo...
+          </button>
+        </div>
+      </div>
+      <!-- Paso 2: progreso -->
+      <div id="import-step-2" class="hidden">
+        <div id="import-progress" style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.7;"></div>
+        <div class="modal-actions">
+          <button id="import-close-btn" class="submit-btn" style="width:auto;padding:8px 20px;" onclick="finishImport()">
+            Aceptar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal editar transacción -->
+  <div id="edit-modal" class="modal hidden">
+    <div class="modal-box" style="min-width:480px;">
+      <h2>Editar transacción</h2>
+      <p style="margin-bottom:20px;">Modifica los campos y guarda los cambios.</p>
+      <div class="type-toggle" style="margin-bottom:20px;">
+        <button class="type-btn" id="edit-btnIngreso" onclick="setEditType('ingreso')">+ Ingreso</button>
+        <button class="type-btn" id="edit-btnEgreso"  onclick="setEditType('egreso')">− Egreso</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Categoría</label>
+          <select id="edit-cat"></select>
+        </div>
+        <div class="form-group">
+          <label>Monto ($)</label>
+          <input type="number" id="edit-amount" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" id="edit-date" />
+        </div>
+        <div class="form-group full-width">
+          <label>Descripción</label>
+          <input type="text" id="edit-desc" placeholder="Descripción opcional" />
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:4px;">
+        <button onclick="closeEditModal()">Cancelar</button>
+        <button class="submit-btn" style="width:auto;padding:8px 24px;" onclick="saveEdit()">Guardar cambios</button>
+      </div>
+      <div id="edit-msg" style="font-size:12px;color:var(--income);text-align:center;margin-top:10px;min-height:16px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación eliminar -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <p id="modal-msg">¿Eliminar esta transacción?</p>
+      <div class="modal-actions">
+        <button onclick="closeModal()">Cancelar</button>
+        <button class="danger-btn" id="modal-confirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Copias de Seguridad -->
+  <div id="backup-modal" class="modal hidden">
+    <div class="modal-box" style="min-width:560px;max-width:640px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <h2 style="font-size:16px;font-weight:600;color:var(--text);">Copias de seguridad</h2>
+        <button onclick="closeBackupModal()" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;line-height:1;">×</button>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+        <button class="backup-action-btn" onclick="doBackupCreate()">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+          <div>
+            <div class="bab-title">Crear copia ahora</div>
+            <div class="bab-sub">Guarda en la ubicación que elijas</div>
+          </div>
+        </button>
+        <button class="backup-action-btn" onclick="doBackupRestore()">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+          <div>
+            <div class="bab-title">Restaurar copia</div>
+            <div class="bab-sub">Elige un archivo .db para restaurar</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Preferencias -->
+      <div class="backup-pref-row">
+        <label class="backup-toggle-label">
+          <input type="checkbox" id="backup-auto-close" onchange="saveBackupSettings()" />
+          <span class="backup-toggle-track"><span class="backup-toggle-thumb"></span></span>
+          Crear copia automática al cerrar la app
+        </label>
+        <button class="bab-link" onclick="window.api.backupOpenFolder()">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="12" height="12"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+          Abrir carpeta
+        </button>
+      </div>
+
+      <!-- Mensaje de estado -->
+      <div id="backup-msg" style="font-size:12px;min-height:18px;margin-bottom:12px;"></div>
+
+      <!-- Historial de backups automáticos -->
+      <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--label);margin-bottom:8px;">
+        Copias automáticas recientes
+      </div>
+      <div id="backup-list" style="max-height:240px;overflow-y:auto;">
+        <div style="color:var(--text-muted);font-size:13px;padding:12px 0;">Cargando...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
